@@ -1,15 +1,26 @@
 {
-  "name": "npm-config",
+  "name": "gh-auto-publish",
   "version": "1.0.0",
   "private": true,
-  "description": "国内友好的 npm 配置：镜像 registry 与常用二进制加速",
+  "description": "GitHub 项目自动发布工具包：一键上架仓库、打 tag 发版、可选 npm publish",
   "scripts": {
     "configure": "bash scripts/configure-npm.sh mirror",
     "configure:official": "bash scripts/configure-npm.sh official",
     "configure:status": "bash scripts/configure-npm.sh status",
-    "verify": "npm ping && npm view lodash version"
+    "setup": "bash scripts/setup-release-automation.sh",
+    "publish:github": "bash scripts/publish-github.sh",
+    "release": "bash scripts/release.sh",
+    "release:patch": "bash scripts/release.sh patch",
+    "release:minor": "bash scripts/release.sh minor",
+    "release:major": "bash scripts/release.sh major",
+    "verify": "bash scripts/verify.sh"
   },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doudouHubs/gh-auto-publish.git"
+  },
+  "license": "MIT"
 }
