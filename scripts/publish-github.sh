@@ -24,6 +24,9 @@ if ! gh auth status >/dev/null 2>&1; then
   exit 1
 fi
 
+# 让 git push 能走 gh 已登录的凭据
+gh auth setup-git >/dev/null 2>&1 || true
+
 if [[ -z "$REPO_NAME" ]]; then
   REPO_NAME="$(node -p "require('./package.json').name" | sed 's|.*/||')"
 fi
@@ -99,13 +102,13 @@ if gh repo view "$FULL_NAME" >/dev/null 2>&1; then
   push_now
 else
   echo "创建仓库 https://github.com/${FULL_NAME} (${VISIBILITY})"
-  ensure_remote
-  CREATE_ARGS=(repo create "$FULL_NAME" "--${VISIBILITY}" --remote="$REMOTE" --source=. --push)
+  CREATE_ARGS=(repo create "$FULL_NAME" "--${VISIBILITY}")
   if [[ -n "$DESCRIPTION" ]]; then
     CREATE_ARGS+=(--description "$DESCRIPTION")
   fi
-  # gh repo create 若 remote 已存在会复用；先确保 URL 正确
   gh "${CREATE_ARGS[@]}"
+  ensure_remote
+  push_now
 fi
 
 echo ""
