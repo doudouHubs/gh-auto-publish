@@ -1,69 +1,48 @@
-# gh-auto-publish
+# npm 代管 + GitHub 自动发布
 
-给任意 Node/npm 项目装上 **GitHub 自动发布**：一键创建仓库、打 tag 发版，Actions 自动生成 GitHub Release，可选同步 `npm publish`。
+目标：**把 npm 交给 Cloud Agent 代管**（查询、登录态、发布），并可选联动 GitHub Release。
 
-## 你以后怎么用
+> 你不需要把 token 发到聊天里。把 `NPM_TOKEN` 加到 Cursor Secrets 后，我就能替你操作。
 
-### A. 新项目 / 已有本地项目 → 发布到 GitHub
+## 你需要完成的一次配置
 
-```bash
-# 1. 进入你的项目
-cd /path/to/your-project
+1. 打开 [npm Access Tokens](https://www.npmjs.com/settings/~/tokens)
+2. **Generate New Token → Automation**
+3. 在 Cursor 弹出的 Secrets 表单里填入 `NPM_TOKEN`（或 Cloud Agents → Secrets）
 
-# 2. 装上本工具包的工作流与脚本（从本仓库复制）
-bash /path/to/gh-auto-publish/scripts/setup-release-automation.sh .
-
-# 3. 首次推到 GitHub（默认账号 doudouHubs，可用 GITHUB_OWNER 覆盖）
-npm run publish:github
-# 或指定仓库名 / 私有库：
-# VISIBILITY=private bash scripts/publish-github.sh my-cool-lib
-```
-
-### B. 之后每次发版
+添加成功后告诉我一声，我会执行：
 
 ```bash
-npm run release:patch   # 1.0.0 -> 1.0.1
-npm run release:minor   # 1.0.0 -> 1.1.0
-npm run release:major   # 1.0.0 -> 2.0.0
+npm run npm:status    # 确认已注入
+npm run npm:whoami    # 确认账号
+npm run npm:sync-secret  # 同步到 GitHub Actions，供自动发版使用
 ```
 
-脚本会：`npm version` → 提交 → 打 `v*` tag → push。  
-GitHub Actions（[`.github/workflows/release.yml`](./.github/workflows/release.yml)）随后会：
-
-1. 跑 `build` / `test`（有对应 script 才跑）
-2. 创建 **GitHub Release**（自动生成 Release notes）
-3. 若 `package.json` **不是** `"private": true`，且仓库配置了 `NPM_TOKEN` → **npm publish**
-
-## 一次性密钥（仅需发 npm 时）
-
-在目标仓库：
-
-**Settings → Secrets and variables → Actions → New repository secret**
-
-| Name | 值 |
-| --- | --- |
-| `NPM_TOKEN` | [npmjs.com](https://www.npmjs.com/) → Access Tokens → **Automation** |
-
-只要 GitHub Release、不发 npm：在 `package.json` 保持 `"private": true`（默认本工具包即如此）。
-
-## 本仓库命令
+## Agent 代管命令
 
 | 命令 | 作用 |
 | --- | --- |
-| `npm run setup -- /path/to/project` | 把自动化装进另一个项目 |
-| `npm run publish:github` | 创建/关联 GitHub 仓库并推送 |
-| `npm run release:patch` | 打 patch 版并触发 Actions |
-| `npm run verify` | 本地校验脚本与工作流 |
-| `npm run configure` | 本机 npm 改用 npmmirror |
+| `npm run npm:status` | 检查 token 是否注入、当前用户 |
+| `npm run npm:whoami` | 显示 npm 用户名 |
+| `npm run npm:login` | 把 token 写入本机 `~/.npmrc` |
+| `npm run npm:publish:dry` | 发布演练（不真正上传） |
+| `npm run npm:publish` | 发布当前包到 npm |
+| `npm run npm:sync-secret` | 同步 `NPM_TOKEN` 到 GitHub Actions Secret |
 
-## 流程示意
+底层脚本：[`scripts/npm-manage.sh`](./scripts/npm-manage.sh)
 
-```text
-本地改代码 → commit → npm run release:patch
-                         ↓
-              push tag v1.2.3
-                         ↓
-         GitHub Actions: Release
-              ├─ GitHub Release
-              └─ npm publish（可选）
+## 发版到 GitHub（可选）
+
+token 配好并 `npm run npm:sync-secret` 之后：
+
+```bash
+npm run release:patch
+```
+
+会推送 `v*` tag，Actions 创建 GitHub Release；若包不是 `private`，会同时 `npm publish`。
+
+## 装到其它项目
+
+```bash
+bash scripts/setup-release-automation.sh /path/to/your-project
 ```

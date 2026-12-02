@@ -21,11 +21,13 @@ check "workflow exists" test -f .github/workflows/release.yml
 check "release.sh executable" test -x scripts/release.sh
 check "publish-github.sh executable" test -x scripts/publish-github.sh
 check "setup script executable" test -x scripts/setup-release-automation.sh
+check "npm-manage.sh executable" test -x scripts/npm-manage.sh
 check "package.json valid" node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"
 check "workflow mentions NPM_TOKEN" grep -q NPM_TOKEN .github/workflows/release.yml
 check "workflow triggers on tags" grep -q 'tags:' .github/workflows/release.yml
 check "gh auth" gh auth status
 check "release dry-run" env DRY_RUN=1 FORCE_BRANCH=1 bash scripts/release.sh patch
+check "npm-manage status" bash scripts/npm-manage.sh status
 check "npm registry reachable" npm ping
 
 if [[ "$fail" -ne 0 ]]; then
