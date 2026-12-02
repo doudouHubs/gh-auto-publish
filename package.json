@@ -1,0 +1,15 @@
+{
+  "name": "npm-config",
+  "version": "1.0.0",
+  "private": true,
+  "description": "国内友好的 npm 配置：镜像 registry 与常用二进制加速",
+  "scripts": {
+    "configure": "bash scripts/configure-npm.sh mirror",
+    "configure:official": "bash scripts/configure-npm.sh official",
+    "configure:status": "bash scripts/configure-npm.sh status",
+    "verify": "npm ping && npm view lodash version"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
